@@ -3,7 +3,6 @@
 `timescale 1ns / 1ps
 
 // All references can be found at: https://docs.riscv.org/reference/isa/v20260120
-
 // This module represents a register file consisting of 32 64bit unsigned integers/registers ranging from x0 to x31. The pc register, lives inside the program counter. 
 module register_int (
   input  logic        clk_i,

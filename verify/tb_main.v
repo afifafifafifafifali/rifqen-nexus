@@ -14,7 +14,7 @@ module tb_main();
     reg        we_i;
     reg [4:0]  waddr_i;
     reg [63:0] wdata_i; 
-    main test_regy(
+    register_int test_regy(
             .clk_i(clock),
             .raddr1_i(raddr1_i),
             .raddr2_i(raddr2_i),
