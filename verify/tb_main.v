@@ -6,82 +6,84 @@
 module tb_main();
     reg clock = 0;
     always #5 clock = ~clock;
-    reg [4:0]  raddr1_i;
-    reg [4:0]  raddr2_i;
-    reg [4:0]  raddr3_i;
-    wire [63:0] rdata1_o;
-    wire [63:0] rdata2_o;
-    wire [63:0] rdata3_o;
-    reg        we_i;
-    reg [4:0]  waddr_i;
-    reg [63:0] wdata_i; 
-    register_float test_regy(
+    reg         rst_ni;
+    reg         stall_i;
+    reg         redirect_i;
+    reg  [63:0] redirect_pc_i;
+    reg         compressed_i;
+    wire [63:0] pc_o;
+    register_pc test_pc(
             .clk_i(clock),
-            .raddr1_i(raddr1_i),
-            .raddr2_i(raddr2_i),
-            .raddr3_i(raddr3_i),
-            .rdata1_o(rdata1_o),
-            .rdata2_o(rdata2_o),
-            .rdata3_o(rdata3_o),
-            .we_i(we_i),
-            .waddr_i(waddr_i),
-            .wdata_i(wdata_i)
+            .rst_ni(rst_ni),
+            .stall_i(stall_i),
+            .redirect_i(redirect_i),
+            .redirect_pc_i(redirect_pc_i),
+            .compressed_i(compressed_i),
+            .pc_o(pc_o)
     );
     initial begin
         $display("===== Rifqen Nexus Project Testbench =====");
-        $display("Test 1: f0 acts like a normal register");
-        we_i = 1; waddr_i = 0; wdata_i = $realtobits(3.14159265358979);
-        #10;
-        we_i = 0; raddr1_i = 0;
-        #10;
-        if(rdata1_o === $realtobits(3.14159265358979)) begin $display("PASS"); end else begin $display("FAILED"); end;
+        rst_ni = 0; stall_i = 0; redirect_i = 0; redirect_pc_i = 0; compressed_i = 0;
 
-        $display("Test 2: Reading 3 ports at once");
-        we_i = 1; waddr_i = 1; wdata_i = $realtobits(1.0);
+        $display("Test 1: Reset gives the boot address");
         #10;
-        waddr_i = 2; wdata_i = $realtobits(2.5);
-        #10;
-        waddr_i = 3; wdata_i = $realtobits(-1.5);
-        #10;
-        we_i = 0; raddr1_i = 1; raddr2_i = 2; raddr3_i = 3;
-        #10;
-        if(rdata1_o !== $realtobits(1.0) || rdata2_o !== $realtobits(2.5) || rdata3_o !== $realtobits(-1.5)) begin
-            $display("FAIL");
-        end else begin $display("PASS"); end;
-        $display("Test 3: Full 64bit length");
-        we_i = 1; waddr_i = 4; wdata_i = 64'hFFFF_FFFF_3F80_0000;
-        #10;
-        waddr_i = 5; wdata_i = 64'h8000_0000_0000_0000;
-        #10;
-        waddr_i = 6; wdata_i = 64'h7FF8_0000_0000_0000; // NaN
-        #10;
-        we_i = 0; raddr1_i = 4; raddr2_i = 5; raddr3_i = 6;
-        #10;
-        if(rdata1_o !== 64'hFFFF_FFFF_3F80_0000 || rdata2_o !== 64'h8000_0000_0000_0000 || rdata3_o !== 64'h7FF8_0000_0000_0000) begin
+        if(pc_o !== 64'h0000_0000_0000_1000) begin
             $display("FAIL");
         end else begin $display("PASS"); end;
 
-        $display("Test 4: Write enable low");
-        we_i = 1; waddr_i = 8; wdata_i = $realtobits(2.0);
+        $display("Test 2: Steps by 4");
+        rst_ni = 1;
         #10;
-        we_i = 0; waddr_i = 8; wdata_i = $realtobits(1.0);
+        if(pc_o !== 64'h0000_0000_0000_1004) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
         #10;
-        raddr1_i = 8;
+        if(pc_o !== 64'h0000_0000_0000_1008) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
         #10;
-        if(rdata1_o !== $realtobits(2.0)) begin
+        if(pc_o !== 64'h0000_0000_0000_100C) begin
             $display("FAIL");
         end else begin $display("PASS"); end;
 
-        $display("Test 5: Neighbours untouched");
-        we_i = 1; waddr_i = 9; wdata_i = $realtobits(0.1);
+        $display("Test 3: Compressed steps by 2");
+        compressed_i = 1;
         #10;
-        waddr_i = 11; wdata_i = $realtobits(1.0);
+        if(pc_o !== 64'h0000_0000_0000_100E) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
         #10;
-        waddr_i = 10; wdata_i = $realtobits(2.0);
+        if(pc_o !== 64'h0000_0000_0000_1010) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
+        compressed_i = 0;
+
+        $display("Test 4: Redirect loads the target");
+        redirect_i = 1; redirect_pc_i = 64'h0000_0000_8000_0000;
         #10;
-        we_i = 0; raddr1_i = 9; raddr2_i = 10; raddr3_i = 11;
+        redirect_i = 0;
+        if(pc_o !== 64'h0000_0000_8000_0000) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
         #10;
-        if(rdata1_o !== $realtobits(0.1) || rdata2_o !== $realtobits(2.0) || rdata3_o !== $realtobits(1.0)) begin
+        if(pc_o !== 64'h0000_0000_8000_0004) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
+
+        $display("Test 5: Stall holds, redirect beats stall");
+        stall_i = 1;
+        #10;
+        if(pc_o !== 64'h0000_0000_8000_0004) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
+        #10;
+        if(pc_o !== 64'h0000_0000_8000_0004) begin
+            $display("FAIL");
+        end else begin $display("PASS"); end;
+        redirect_i = 1; redirect_pc_i = 64'h0000_0000_9000_0000;
+        #10;
+        redirect_i = 0; stall_i = 0;
+        if(pc_o !== 64'h0000_0000_9000_0000) begin
             $display("FAIL");
         end else begin $display("PASS"); end;
         $display("===ALL TESTS FINISHED===");

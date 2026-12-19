@@ -1,0 +1,25 @@
+%Warning-MULTITOP: /home/afif/Desktop/computationaliedeparrallelie/main.v:5:8: Multiple top level modules
+                                                                             : ... Suggest see manual; fix the duplicates, or use --top-module to select top.
+                   ... For warning description see https://verilator.org/warn/MULTITOP?v=5.048
+                   ... Use "/* verilator lint_off MULTITOP */" and lint_on around source to disable this message.
+                                                                             : ... Top module 'register_float'
+    7 | module register_float (
+      |        ^~~~~~~~~~~~~~
+                                                                             : ... Top module 'main'
+    5 | module main (
+      |        ^~~~
+                                                                             : ... Top module 'tb_main'
+    6 | module tb_main();
+      |        ^~~~~~~
+%Warning-PROCASSINIT: /home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v:7:17: Procedural assignment to declaration with initial value: 'clock'
+                                                                                           : ... note: In instance 'tb_main'
+                                                                                           : ... Location of variable initialization
+    7 |     reg clock = 0;
+      |                 ^
+                      /home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v:8:15: ... Location of variable process write
+                                                                                           : ... Perhaps should initialize instead using a reset in this process
+    8 |     always #5 clock = ~clock;
+      |               ^~~~~
+                      ... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.048
+                      ... Use "/* verilator lint_off PROCASSINIT */" and lint_on around source to disable this message.
+%Error: Exiting due to 2 warning(s)

@@ -1,0 +1,119 @@
+{
+    "$schema": "https://json.schemastore.org/sarif-2.1.0-rtm.5.json",
+    "version": "2.1.0",
+    "runs": [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Verilator",
+                    "version": "5.048 2026-04-26 rev vUNKNOWN-built20260429",
+                    "informationUri": "https://verilator.org",
+                    "rules": [
+                        {
+                            "id": "MULTITOP",
+                            "helpUri": "https://verilator.org/warn/MULTITOP?v=5.048"
+                        },
+                        {
+                            "id": "PROCASSINIT",
+                            "helpUri": "https://verilator.org/warn/PROCASSINIT?v=5.048"
+                        }
+                    ]
+                }
+            },
+            "invocations": [
+                {
+                    "commandLine": "--lint-only -sv --Wall --diagnostics-sarif /home/afif/Desktop/computationaliedeparrallelie/cpu/register_int.v /home/afif/Desktop/computationaliedeparrallelie/cpu/register_pc.v /home/afif/Desktop/computationaliedeparrallelie/cpu/register_float.v /home/afif/Desktop/computationaliedeparrallelie/main.v /home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v",
+                    "executionSuccessful": false
+                }
+            ],
+            "results": [
+                {
+                    "level": "warning",
+                    "message": {
+                        "text": "Multiple top level modules\n... Suggest see manual; fix the duplicates, or use --top-module to select top.\n... For warning description see https://verilator.org/warn/MULTITOP?v=5.048\n... Use \"/* verilator lint_off MULTITOP */\" and lint_on around source to disable this message.\n... Top module 'register_float'\n... Top module 'main'\n... Top module 'tb_main'",
+                        "markdown": "```\n%Warning-MULTITOP: /home/afif/Desktop/computationaliedeparrallelie/main.v:5:8: Multiple top level modules\n                                                                             : ... Suggest see manual; fix the duplicates, or use --top-module to select top.\n                   ... For warning description see https://verilator.org/warn/MULTITOP?v=5.048\n                   ... Use \"/* verilator lint_off MULTITOP */\" and lint_on around source to disable this message.\n                                                                             : ... Top module 'register_float'\n    7 | module register_float (\n      |        ^~~~~~~~~~~~~~\n                                                                             : ... Top module 'main'\n    5 | module main (\n      |        ^~~~\n                                                                             : ... Top module 'tb_main'\n    6 | module tb_main();\n      |        ^~~~~~~\n\n```\n"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "file:///home/afif/Desktop/computationaliedeparrallelie/main.v"
+                                },
+                                "region": {
+                                    "sourceLanguage": "systemverilog",
+                                    "startLine": 5,
+                                    "startColumn": 8,
+                                    "endColumn": 12,
+                                    "snippit": {
+                                        "text": "module main (",
+                                        "markdown": "```\n    5 | module main (\n      |        ^~~~\n\n```\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "ruleId": "MULTITOP",
+                    "ruleIndex": 0
+                },
+                {
+                    "level": "warning",
+                    "message": {
+                        "text": "Procedural assignment to declaration with initial value: 'clock'\n... note: In instance 'tb_main'\n... Location of variable initialization\n... Location of variable process write\n... Perhaps should initialize instead using a reset in this process\n... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.048\n... Use \"/* verilator lint_off PROCASSINIT */\" and lint_on around source to disable this message.",
+                        "markdown": "```\n%Warning-PROCASSINIT: /home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v:7:17: Procedural assignment to declaration with initial value: 'clock'\n                                                                                           : ... note: In instance 'tb_main'\n                                                                                           : ... Location of variable initialization\n    7 |     reg clock = 0;\n      |                 ^\n                      /home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v:8:15: ... Location of variable process write\n                                                                                           : ... Perhaps should initialize instead using a reset in this process\n    8 |     always #5 clock = ~clock;\n      |               ^~~~~\n                      ... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.048\n                      ... Use \"/* verilator lint_off PROCASSINIT */\" and lint_on around source to disable this message.\n\n```\n"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "file:///home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v"
+                                },
+                                "region": {
+                                    "sourceLanguage": "systemverilog",
+                                    "startLine": 7,
+                                    "startColumn": 17,
+                                    "endColumn": 18,
+                                    "snippit": {
+                                        "text": "    reg clock = 0;",
+                                        "markdown": "```\n    7 |     reg clock = 0;\n      |                 ^\n\n```\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "relatedLocations": [
+                        {
+                            "message": {
+                                "text": "... Location of variable process write\n... Perhaps should initialize instead using a reset in this process\n... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.048\n... Use \"/* verilator lint_off PROCASSINIT */\" and lint_on around source to disable this message.",
+                                "markdown": "```\n                      /home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v:8:15: ... Location of variable process write\n                                                                                           : ... Perhaps should initialize instead using a reset in this process\n    8 |     always #5 clock = ~clock;\n      |               ^~~~~\n                      ... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.048\n                      ... Use \"/* verilator lint_off PROCASSINIT */\" and lint_on around source to disable this message.\n\n```\n"
+                            },
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "file:///home/afif/Desktop/computationaliedeparrallelie/verify/tb_main.v"
+                                },
+                                "region": {
+                                    "sourceLanguage": "systemverilog",
+                                    "startLine": 8,
+                                    "startColumn": 15,
+                                    "endColumn": 20,
+                                    "snippit": {
+                                        "text": "    always #5 clock = ~clock;",
+                                        "markdown": "```\n    8 |     always #5 clock = ~clock;\n      |               ^~~~~\n\n```\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "ruleId": "PROCASSINIT",
+                    "ruleIndex": 1
+                },
+                {
+                    "level": "error",
+                    "message": {
+                        "text": "Exiting due to 2 warning(s)",
+                        "markdown": "```\n%Error: Exiting due to 2 warning(s)\n\n```\n"
+                    }
+                }
+            ]
+        }
+    ]
+}

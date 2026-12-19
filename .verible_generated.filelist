@@ -1,0 +1,5 @@
+cpu/register_float.v
+cpu/register_int.v
+cpu/register_pc.v
+main.v
+verify/tb_main.v
